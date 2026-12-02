@@ -107,36 +107,50 @@
 				</div>
 			</div>
 
-			<!-- 2. Daftar Takaran Resep & Rincian Keluar -->
+			<!-- 2. Daftar Takaran Resep (Multi-Bahan) & Rincian Keluar -->
 			<div class="row">
 				<div class="col-md-5 col-12">
 					<div class="card card-info card-outline">
-						<div class="card-header"><h3 class="card-title font-weight-bold"><i class="fas fa-balance-scale mr-1"></i> Takaran Resep / Porsi</h3></div>
+						<div class="card-header">
+							<h3 class="card-title font-weight-bold"><i class="fas fa-balance-scale mr-1"></i> Takaran Resep / Porsi</h3>
+						</div>
 						<div class="card-body table-responsive p-0">
 							<table class="table table-bordered table-hover mb-0">
 								<thead class="thead-light">
 									<tr>
 										<th>Menu</th>
-										<th>Bahan</th>
-										<th class="text-right">Takaran</th>
-										<th class="text-center">Aksi</th>
+										<th>Komposisi Bahan / 1 Porsi</th>
 									</tr>
 								</thead>
 								<tbody>
 									<?php if (!empty($list_resep)) : ?>
-										<?php foreach ($list_resep as $r) : ?>
+										<?php
+										$resep_per_menu = [];
+										foreach ($list_resep as $r) {
+											$resep_per_menu[$r->nama_menu][] = $r;
+										}
+										?>
+										<?php foreach ($resep_per_menu as $nama_menu => $bahan_items) : ?>
 											<tr>
-												<td><strong><?= htmlspecialchars($r->nama_menu, ENT_QUOTES, 'UTF-8'); ?></strong></td>
-												<td><?= htmlspecialchars($r->nama_bahan, ENT_QUOTES, 'UTF-8'); ?></td>
-												<td class="text-right"><?= (float) $r->takaran_per_porsi; ?> <?= $r->satuan; ?></td>
-												<td class="text-center text-nowrap">
-													<button type="button" class="btn btn-xs btn-info" data-toggle="modal" data-target="#modalEditResep<?= $r->id; ?>">Edit</button>
-													<a href="<?= base_url('pantry/hapus_resep/' . $r->id); ?>" class="btn btn-xs btn-danger" onclick="return confirm('Hapus resep ini?');">Hapus</a>
+												<td class="align-middle"><strong><?= htmlspecialchars($nama_menu, ENT_QUOTES, 'UTF-8'); ?></strong></td>
+												<td>
+													<?php foreach ($bahan_items as $item) : ?>
+														<div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+															<span>
+																<?= htmlspecialchars($item->nama_bahan, ENT_QUOTES, 'UTF-8'); ?>: 
+																<strong><?= (float) $item->takaran_per_porsi; ?> <?= $item->satuan; ?></strong>
+															</span>
+															<span class="text-nowrap ml-2">
+																<button type="button" class="btn btn-xs btn-info" data-toggle="modal" data-target="#modalEditResep<?= $item->id; ?>">Edit</button>
+																<a href="<?= base_url('pantry/hapus_resep/' . $item->id); ?>" class="btn btn-xs btn-danger" onclick="return confirm('Hapus bahan ini dari resep?');">Hapus</a>
+															</span>
+														</div>
+													<?php endforeach; ?>
 												</td>
 											</tr>
 										<?php endforeach; ?>
 									<?php else : ?>
-										<tr><td colspan="4" class="text-center text-muted py-3">Belum ada takaran resep.</td></tr>
+										<tr><td colspan="2" class="text-center text-muted py-3">Belum ada takaran resep.</td></tr>
 									<?php endif; ?>
 								</tbody>
 							</table>
@@ -218,14 +232,17 @@
 	</div>
 </div>
 
-<!-- Modal Tambah Resep -->
+<!-- Modal Tambah Resep (Multi-Bahan untuk 1 Porsi Menu) -->
 <div class="modal fade" id="modalResep" tabindex="-1">
-	<div class="modal-dialog">
+	<div class="modal-dialog modal-lg">
 		<form action="<?= base_url('pantry/tambah_resep'); ?>" method="post" class="modal-content">
-			<div class="modal-header"><h5 class="modal-title font-weight-bold">Atur Takaran Resep / Porsi</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+			<div class="modal-header">
+				<h5 class="modal-title font-weight-bold">Atur Komposisi Bahan per 1 Porsi Menu</h5>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
 			<div class="modal-body">
 				<div class="form-group">
-					<label>Menu</label>
+					<label>Pilih Menu</label>
 					<select name="menu_id" class="form-control" required>
 						<option value="">-- Pilih Menu --</option>
 						<?php if (!empty($menus)) : ?>
@@ -235,20 +252,39 @@
 						<?php endif; ?>
 					</select>
 				</div>
-				<div class="form-group">
-					<label>Bahan Baku</label>
-					<select name="bahan_id" class="form-control" required>
-						<option value="">-- Pilih Bahan --</option>
-						<?php if (!empty($bahan_baku)) : ?>
-							<?php foreach ($bahan_baku as $bb) : ?>
-								<option value="<?= $bb->id; ?>"><?= htmlspecialchars($bb->nama_bahan, ENT_QUOTES, 'UTF-8'); ?> (<?= $bb->satuan; ?>)</option>
-							<?php endforeach; ?>
-						<?php endif; ?>
-					</select>
-				</div>
-				<div class="form-group"><label>Takaran per 1 Porsi</label><input type="number" step="0.01" name="takaran_per_porsi" class="form-control" required></div>
+
+				<label>Daftar Bahan dalam 1 Porsi Sajian (Isi yang diperlukan saja):</label>
+				<table class="table table-sm table-bordered mb-0">
+					<thead class="thead-light">
+						<tr>
+							<th>Bahan Baku</th>
+							<th width="35%">Takaran per 1 Porsi</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php for ($i = 0; $i < 5; $i++) : ?>
+							<tr>
+								<td>
+									<select name="bahan_id[]" class="form-control form-control-sm">
+										<option value="">-- Pilih Bahan (Opsional) --</option>
+										<?php if (!empty($bahan_baku)) : ?>
+											<?php foreach ($bahan_baku as $bb) : ?>
+												<option value="<?= $bb->id; ?>"><?= htmlspecialchars($bb->nama_bahan, ENT_QUOTES, 'UTF-8'); ?> (<?= $bb->satuan; ?>)</option>
+											<?php endforeach; ?>
+										<?php endif; ?>
+									</select>
+								</td>
+								<td>
+									<input type="number" step="0.01" name="takaran_per_porsi[]" class="form-control form-control-sm" placeholder="Contoh: 150">
+								</td>
+							</tr>
+						<?php endfor; ?>
+					</tbody>
+				</table>
 			</div>
-			<div class="modal-footer"><button type="submit" class="btn btn-warning font-weight-bold">Simpan</button></div>
+			<div class="modal-footer">
+				<button type="submit" class="btn btn-warning font-weight-bold">Simpan Komposisi Resep</button>
+			</div>
 		</form>
 	</div>
 </div>

@@ -60,16 +60,23 @@ class Pantry extends CI_Controller {
         redirect('pantry');
     }
 
-    public function tambah_resep() {
-        $menu_id  = (int) $this->input->post('menu_id', true);
-        $bahan_id = (int) $this->input->post('bahan_id', true);
-        $takaran  = (float) $this->input->post('takaran_per_porsi', true);
+    public function tambah_resep()
+	{
+		$menu_id   = $this->input->post('menu_id', true);
+		$bahan_ids = $this->input->post('bahan_id', true);
+		$takarans  = $this->input->post('takaran_per_porsi', true);
 
-        if ($menu_id > 0 && $bahan_id > 0 && $takaran > 0) {
-            $this->Order_model->simpan_resep_menu($menu_id, $bahan_id, $takaran);
-        }
-        redirect('pantry');
-    }
+		if (!empty($menu_id) && is_array($bahan_ids)) {
+			foreach ($bahan_ids as $idx => $bahan_id) {
+				$takaran = isset($takarans[$idx]) ? (float) $takarans[$idx] : 0;
+				if (!empty($bahan_id) && $takaran > 0) {
+					$this->Order_model->simpan_resep_menu($menu_id, $bahan_id, $takaran);
+				}
+			}
+		}
+
+		redirect('pantry');
+	}
 
     public function edit_resep($id) {
         $takaran = (float) $this->input->post('takaran_per_porsi', true);
