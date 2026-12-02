@@ -309,4 +309,36 @@ class Order_model extends CI_Model
     public function hapus_pengeluaran_uang($id) {
         return $this->db->delete('pengeluaran_pantry', ['id' => $id]);
     }
+
+    // Fungsi kirim data pemasukan/pengeluaran ke API Smart Budgeting
+    public function kirim_ke_smart_budgeting($invoice_number, $type, $amount, $date) {
+        // 1. Ganti dengan URL lengkap dari Postman kamu
+        $url = 'https://staging.kurmaspace.com/pkl-2026/fathan/smart-budgeting/index.php/dashboard/api_key/invoice'; // <-- SESUAIKAN ENDPOINTNYA
+
+        // 2. Sesuaikan format JSON persis seperti di Postman
+        $payload = json_encode([
+            'invoice_number' => $invoice_number,
+            'type'           => $type,   // 'income' atau 'expense'
+            'amount'         => (int) $amount,
+            'date'           => $date    // format 'YYYY-MM-DD'
+        ]);
+
+        // 3. Sesuaikan Header / API Key dari tab Headers/Auth di Postman
+        $headers = [
+            'Content-Type: application/json',
+            'Authorization: Bearer 9dcc241a4776542d838391248c0cd5e172d662481be55ecdb813a72b10a0285e'
+        ];
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // aman untuk staging/localhost
+
+        $response = curl_exec($ch);
+        curl_close($ch);
+
+        return $response;
+    }
 }

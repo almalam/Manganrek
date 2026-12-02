@@ -72,15 +72,30 @@ class Admin extends CI_Controller
 		$this->load->view('templates/footer_admin', $data);
 	}
 
-	public function proses($kode_order = null)
+	public function proses($kode_order)
 	{
-		if (!empty($kode_order))
-		{
-			$this->Order_model->update_status_order($kode_order, array(
-				'status_pembayaran' => 'lunas',
-				'status_pesanan' => 'diproses'
-			));
+		$this->Order_model->update_status_order($kode_order, ['status_pesanan' => 'diproses']);
+
+		$order = $this->db->get_where('orders', ['kode_order' => $kode_order])->row();
+		if ($order) {
+			// Ambil nominal total pesanan (cek kolom total_harga / total / subtotal)
+			$nominal = 0;
+			if (!empty($order->total_harga)) {
+				$nominal = $order->total_harga;
+			} elseif (!empty($order->total)) {
+				$nominal = $order->total;
+			} elseif (!empty($order->subtotal)) {
+				$nominal = $order->subtotal;
+			}
+
+			$this->Order_model->kirim_ke_smart_budgeting(
+				$order->kode_order,
+				'income',
+				$nominal,
+				date('Y-m-d')
+			);
 		}
+
 		redirect('admin');
 	}
 
@@ -106,10 +121,8 @@ class Admin extends CI_Controller
 		redirect('admin/dashboard_kitchen');
 	}
 
-	// Halaman Riwayat & Rekap Bulanan: http://localhost/ci3/manganrek/admin/laporan
 	public function laporan()
 	{
-		// Default otomatis bulan ini (YYYY-MM), atau sesuai pilihan filter user
 		$bulan_pilih = $this->input->get('bulan', true);
 		if (empty($bulan_pilih)) {
 			$bulan_pilih = date('Y-m');
@@ -131,14 +144,24 @@ class Admin extends CI_Controller
 
 	public function simpan_pengeluaran()
 	{
-		$data = array(
-			'tanggal'            => $this->input->post('tanggal', true),
-			'keterangan'         => trim($this->input->post('keterangan', true)),
-			'jumlah_pengeluaran' => (float) $this->input->post('jumlah_pengeluaran', true)
-		);
+		$tanggal    = $this->input->post('tanggal', true);
+		$keterangan = trim($this->input->post('keterangan', true));
+		$jumlah     = (float) $this->input->post('jumlah_pengeluaran', true);
 
-		if (!empty($data['tanggal']) && !empty($data['keterangan']) && $data['jumlah_pengeluaran'] > 0) {
-			$this->Order_model->tambah_pengeluaran_uang($data);
+		if (!empty($tanggal) && !empty($keterangan) && $jumlah > 0) {
+			$this->Order_model->tambah_pengeluaran_uang([
+				'tanggal'            => $tanggal,
+				'keterangan'         => $keterangan,
+				'jumlah_pengeluaran' => $jumlah
+			]);
+
+			$kode_keluar = 'EXP-' . date('YmdHis');
+			$this->Order_model->kirim_ke_smart_budgeting(
+				$kode_keluar, // invoice_number
+				'expense',    // type
+				$jumlah,      // amount
+				$tanggal      // date
+			);
 		}
 		redirect('admin/laporan');
 	}

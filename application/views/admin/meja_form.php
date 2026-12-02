@@ -48,6 +48,26 @@
 					</a>
 				</li>
 			</ul>
+			<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+				<li class="nav-item">
+					<a href="<?= base_url('admin/dashboard_kitchen'); ?>" class="nav-link">
+						<i class="nav-icon fas fa-coffee"></i>
+						<p>Dashboard Dapur</p>
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="<?= base_url('admin/dashboard_pantry'); ?>" class="nav-link">
+						<i class="nav-icon fas fa-warehouse"></i>
+						<p>Dashboard Pantry</p>
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="<?= base_url('admin/laporan'); ?>" class="nav-link">
+						<i class="nav-icon fas fa-file-invoice-dollar"></i>
+						<p>Riwayat & Rekap</p>
+					</a>
+				</li>
+			</ul>
 		</nav>
 	</div>
 </aside>

@@ -21,53 +21,67 @@
 		</div>
 
 		<nav class="mt-2">
-			<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-				<li class="nav-item">
-					<a href="<?= base_url('admin'); ?>" class="nav-link">
-						<i class="nav-icon fas fa-cash-register"></i>
-						<p>Dashboard Pesanan</p>
-					</a>
-				</li>
-				<li class="nav-item">
-					<a href="<?= base_url('admin/dashboard_kitchen'); ?>" class="nav-link">
-						<i class="nav-icon fas fa-fire"></i>
-						<p>Dashboard Dapur</p>
-					</a>
-				</li>
-				<li class="nav-item">
-					<a href="<?= base_url('admin/dashboard_pantry'); ?>" class="nav-link">
-						<i class="nav-icon fas fa-boxes"></i>
-						<p>Dashboard Pantry</p>
-					</a>
-				</li>
-				<li class="nav-item">
-					<a href="<?= base_url('admin/laporan'); ?>" class="nav-link active">
-						<i class="nav-icon fas fa-file-invoice-dollar"></i>
-						<p>Riwayat & Rekap</p>
-					</a>
-				</li>
-			</ul>
-		</nav>
-	</div>
-</aside>
+					<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+						<li class="nav-item">
+							<a href="<?= base_url('admin'); ?>" class="nav-link">
+								<i class="nav-icon fas fa-cash-register"></i>
+								<p>Dashboard Pesanan</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('menu_admin'); ?>" class="nav-link">
+								<i class="nav-icon fas fa-utensils"></i>
+								<p>Kelola Menu</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('meja_admin'); ?>" class="nav-link">
+								<i class="nav-icon fas fa-chair"></i>
+								<p>Kelola Meja</p>
+							</a>
+						</li>
+					</ul>
+					<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+						<li class="nav-item">
+							<a href="<?= base_url('admin/dashboard_kitchen'); ?>" class="nav-link">
+								<i class="nav-icon fas fa-coffee"></i>
+								<p>Dashboard Dapur</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('admin/dashboard_pantry'); ?>" class="nav-link">
+								<i class="nav-icon fas fa-warehouse"></i>
+								<p>Dashboard Pantry</p>
+							</a>
+						</li>
+						<li class="nav-item">
+							<a href="<?= base_url('admin/laporan'); ?>" class="nav-link active">
+								<i class="nav-icon fas fa-file-invoice-dollar"></i>
+								<p>Riwayat & Rekap</p>
+							</a>
+						</li>
+					</ul>
+				</nav>
+			</div>
+		</aside>
 
-<!-- Content Wrapper -->
-<div class="content-wrapper">
-	<div class="content-header">
-		<div class="container-fluid">
-			<div class="row mb-2">
-				<div class="col-sm-6">
-					<h1 class="m-0">Riwayat & Rekap Bulanan</h1>
-				</div>
-				<div class="col-sm-6">
-					<ol class="breadcrumb float-sm-right">
-						<li class="breadcrumb-item"><a href="<?= site_url('admin'); ?>">Dashboard Pesanan</a></li>
-						<li class="breadcrumb-item active"><?= $title; ?></li>
-					</ol>
+		<!-- Content Wrapper -->
+		<div class="content-wrapper">
+			<div class="content-header">
+				<div class="container-fluid">
+					<div class="row mb-2">
+						<div class="col-sm-6">
+							<h1 class="m-0">Riwayat & Rekap Bulanan</h1>
+						</div>
+						<div class="col-sm-6">
+							<ol class="breadcrumb float-sm-right">
+								<li class="breadcrumb-item"><a href="<?= site_url('admin'); ?>">Dashboard Pesanan</a></li>
+								<li class="breadcrumb-item active"><?= $title; ?></li>
+							</ol>
+						</div>
+					</div>
 				</div>
 			</div>
-		</div>
-	</div>
 
 	<div class="content">
 		<div class="container-fluid">

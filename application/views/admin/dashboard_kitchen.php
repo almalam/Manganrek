@@ -39,8 +39,22 @@
 					</a>
 				</li>
 				<li class="nav-item">
+					<a href="<?= base_url('menu_admin'); ?>" class="nav-link">
+						<i class="nav-icon fas fa-utensils"></i>
+						<p>Kelola Menu</p>
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="<?= base_url('meja_admin'); ?>" class="nav-link">
+						<i class="nav-icon fas fa-chair"></i>
+						<p>Kelola Meja</p>
+					</a>
+				</li>
+			</ul>
+			<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+				<li class="nav-item">
 					<a href="<?= base_url('admin/dashboard_kitchen'); ?>" class="nav-link active">
-						<i class="nav-icon fas fa-fire"></i>
+						<i class="nav-icon fas fa-coffee"></i>
 						<p>Dashboard Dapur</p>
 					</a>
 				</li>
